@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IndiceDeLetras } from './matcher'
 import { Microfone, TAXA, volume } from './microfone'
+import { JANELA_S, LIMIAR_SILENCIO, MINIMO_S, PASSO_MS } from './parametros'
 import { avancar, ESTADO_INICIAL, type EstadoRastreador } from './rastreador'
 import type { Musica } from './tipos'
 import type { MensagemDoWorker, MensagemParaWorker } from './whisper.worker'
-
-const JANELA_S = 7
-const PASSO_MS = 3500
-const MINIMO_S = 2
-const LIMIAR_SILENCIO = 0.01
 
 export type Fase = 'parado' | 'carregando' | 'ouvindo'
 

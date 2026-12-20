@@ -1,4 +1,5 @@
 import { pipeline, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers'
+import { transcrever } from './whisper'
 
 // Multilíngue e quantizado: ~77 MB baixados uma vez e guardados no cache do aparelho.
 const MODELO = 'onnx-community/whisper-base'
@@ -34,14 +35,7 @@ self.onmessage = async ({ data }: MessageEvent<MensagemParaWorker>) => {
       await carregar()
       enviar({ tipo: 'pronto' })
     } else {
-      // Sem limite, uma alucinação repetitiva ("d-d-d-d…") segura o worker por dezenas de segundos.
-      const saida = await (await carregar())(data.audio, {
-        language: 'portuguese',
-        task: 'transcribe',
-        max_new_tokens: 64,
-      })
-      const texto = Array.isArray(saida) ? saida.map((s) => s.text).join(' ') : saida.text
-      enviar({ tipo: 'texto', texto: texto.trim() })
+      enviar({ tipo: 'texto', texto: await transcrever(await carregar(), data.audio) })
     }
   } catch (e) {
     asr = null

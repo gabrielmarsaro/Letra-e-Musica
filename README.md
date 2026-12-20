@@ -66,9 +66,21 @@ npm run ios:open       # sincroniza e abre no Xcode; rode no aparelho ou no simu
 
 O texto do pedido de microfone está em `NSMicrophoneUsageDescription`, no `ios/App/App/Info.plist`.
 
+## Ambiente barulhento
+
+O app foi medido com 65 áudios sintéticos (canto + banda, conversa, gritos, coro e festa).
+No áudio limpo e com banda, identifica e troca de música com segurança. Com conversa por cima
+do canto, acerta cerca de metade. Em festa barulhenta, quase não reconhece — e, o que importa,
+**não inventa música** quando ninguém está cantando. O detalhe e como repetir a medição estão
+em `avaliacao/README.md`.
+
+Na prática, o microfone precisa ouvir bem quem está cantando: celular perto da boca, ou tablet
+apontado para o cantor, ajuda mais do que qualquer ajuste de software. Modelos maiores e
+separação de voz do resto do áudio são os próximos caminhos técnicos.
+
 ## Próximos passos
 
+- Buscar letras na internet (banco local + API) quando houver conexão.
 - Usar o andamento (BPM) da música para ajudar a desempatar a busca.
-- Acelerar a IA no celular: hoje cada trecho leva alguns segundos para ser transcrito no WebView.
-  Um plugin nativo com `whisper.cpp` deve reduzir bastante esse tempo e, com ele, o tempo para
-  identificar e trocar de música.
+- Avaliar `whisper-small` (mais pesado, melhor no barulho) e acelerar a IA no celular com
+  `whisper.cpp` nativo.
