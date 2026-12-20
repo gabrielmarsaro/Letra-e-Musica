@@ -35,10 +35,12 @@ O app vem com cantigas populares em domínio público. Na aba **Letras** dá par
 editar, excluir, buscar, importar (`.txt` com `Título - Artista` na primeira linha, ou `.json`
 exportado pelo app) e exportar.
 
-Também busca no [Vagalume](https://www.vagalume.com.br/) por trecho da letra. Configure a chave
-da API na aba Letras (crie em [auth.vagalume.com.br](https://auth.vagalume.com.br/)). A chave
-fica salva só no aparelho. Quando o app está ouvindo e não encontra a música na lista local,
-ele consulta o Vagalume, baixa a letra e salva no celular para usar offline depois.
+Também busca no [Vagalume](https://www.vagalume.com.br/) por trecho da letra. A chave da API se
+cria em [auth.vagalume.com.br/settings/api](https://auth.vagalume.com.br/settings/api/) e se cola
+na aba Letras (fica só no aparelho). **Atenção:** o portal de autenticação e a API
+(`api.vagalume.com.br`) costumam responder 503 — se estiverem fora do ar, o app continua
+funcionando com as letras locais. Quando a API responde e a música não está na lista, o app
+baixa a letra e salva no celular para usar offline.
 
 Letras de músicas comerciais têm direitos autorais: a API do Vagalume não transfere o direito
 de exibição. Use só o que você tiver licença para mostrar.

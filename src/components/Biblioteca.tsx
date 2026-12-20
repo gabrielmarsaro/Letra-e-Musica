@@ -153,12 +153,13 @@ export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
       <details className="vagalume">
         <summary>Vagalume {apikey ? '(chave salva)' : '(configure a chave)'}</summary>
         <p className="dica-chave">
-          Crie a chave em{' '}
-          <a href="https://auth.vagalume.com.br/" target="_blank" rel="noreferrer">
-            auth.vagalume.com.br
+          A chave se cria no portal de API do Vagalume (
+          <a href="https://auth.vagalume.com.br/settings/api/" target="_blank" rel="noreferrer">
+            auth.vagalume.com.br/settings/api
           </a>
-          . Ela fica salva só neste aparelho. Letras baixadas do Vagalume têm direitos autorais —
-          use só o que você tiver licença para exibir.
+          ). Esse portal e a API estão fora do ar com frequência (erro 503); se a página não abrir,
+          use o app só com as letras locais por enquanto. A chave fica salva só neste aparelho.
+          Letras baixadas têm direitos autorais — use só o que você tiver licença para exibir.
         </p>
         <label>
           Chave da API
