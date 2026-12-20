@@ -57,7 +57,8 @@ export function Ouvir({ musicas }: { musicas: Musica[] }) {
           ) : (
             <p className="dica">
               O app reconhece a música pelo que você canta e mostra a letra. Se você mudar de música, ele
-              percebe e troca a letra sozinho.
+              percebe e troca a letra sozinho. Em festa ou com muita gente falando, aproxime o microfone
+              de quem está cantando — o app precisa ouvir a voz acima do resto.
             </p>
           )}
         </div>
