@@ -3,8 +3,17 @@ import { linhasDaLetra } from '../lib/matcher'
 import type { Musica } from '../lib/tipos'
 import { useReconhecimento } from '../lib/useReconhecimento'
 
-export function Ouvir({ musicas }: { musicas: Musica[] }) {
-  const { fase, progresso, transcricao, estado, silencio, erro, iniciar, parar } = useReconhecimento(musicas)
+export function Ouvir({
+  musicas,
+  apikey,
+  onNovaMusica,
+}: {
+  musicas: Musica[]
+  apikey: string
+  onNovaMusica: (musica: Musica) => void
+}) {
+  const { fase, progresso, transcricao, estado, silencio, erro, avisoOnline, iniciar, parar } =
+    useReconhecimento(musicas, { apikey, onNovaMusica })
   const atual = musicas.find((m) => m.id === estado.atual?.musicaId)
   const candidata = musicas.find((m) => m.id === estado.candidato?.musicaId)
   const linhaRef = useRef<HTMLParagraphElement>(null)
@@ -37,10 +46,16 @@ export function Ouvir({ musicas }: { musicas: Musica[] }) {
       </header>
 
       <div className="area-letra">
-        {candidata && (
+        {(candidata || avisoOnline) && (
           <div className="aviso" data-testid="aviso-troca" role="status">
-            {atual ? 'Parece que mudou para ' : 'Pode ser '}
-            <strong>{candidata.titulo}</strong>… confirmando
+            {candidata ? (
+              <>
+                {atual ? 'Parece que mudou para ' : 'Pode ser '}
+                <strong>{candidata.titulo}</strong>… confirmando
+              </>
+            ) : (
+              avisoOnline
+            )}
           </div>
         )}
 
@@ -56,9 +71,9 @@ export function Ouvir({ musicas }: { musicas: Musica[] }) {
             })
           ) : (
             <p className="dica">
-              O app reconhece a música pelo que você canta e mostra a letra. Se você mudar de música, ele
-              percebe e troca a letra sozinho. Em festa ou com muita gente falando, aproxime o microfone
-              de quem está cantando — o app precisa ouvir a voz acima do resto.
+              O app reconhece a música pelo que você canta e mostra a letra. Se não achar na sua lista e a
+              chave do Vagalume estiver configurada, busca na internet e salva no aparelho. Em festa,
+              aproxime o microfone de quem está cantando.
             </p>
           )}
         </div>

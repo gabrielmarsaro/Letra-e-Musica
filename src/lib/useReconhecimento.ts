@@ -2,13 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IndiceDeLetras } from './matcher'
 import { Microfone, TAXA, volume } from './microfone'
 import { JANELA_S, LIMIAR_SILENCIO, MINIMO_S, PASSO_MS } from './parametros'
-import { avancar, ESTADO_INICIAL, type EstadoRastreador } from './rastreador'
+import { avancar, CONFIG_PADRAO, ESTADO_INICIAL, type EstadoRastreador } from './rastreador'
 import type { Musica } from './tipos'
+import { importarPorTrecho } from './vagalume'
 import type { MensagemDoWorker, MensagemParaWorker } from './whisper.worker'
 
 export type Fase = 'parado' | 'carregando' | 'ouvindo'
 
-export function useReconhecimento(musicas: Musica[]) {
+const COOLDOWN_ONLINE_MS = 12_000
+
+export function useReconhecimento(
+  musicas: Musica[],
+  opcoes: { apikey: string; onNovaMusica?: (musica: Musica) => void } = { apikey: '' },
+) {
   const indice = useMemo(() => new IndiceDeLetras(musicas), [musicas])
   const [fase, setFase] = useState<Fase>('parado')
   const [progresso, setProgresso] = useState<number | null>(null)
@@ -16,9 +22,12 @@ export function useReconhecimento(musicas: Musica[]) {
   const [estado, setEstado] = useState<EstadoRastreador>(ESTADO_INICIAL)
   const [silencio, setSilencio] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [avisoOnline, setAvisoOnline] = useState<string | null>(null)
 
   const indiceRef = useRef(indice)
   indiceRef.current = indice
+  const musicasRef = useRef(musicas)
+  musicasRef.current = musicas
   const estadoRef = useRef(estado)
   const faseRef = useRef(fase)
   faseRef.current = fase
@@ -26,7 +35,13 @@ export function useReconhecimento(musicas: Musica[]) {
   const micRef = useRef<Microfone | null>(null)
   const timerRef = useRef<number | null>(null)
   const ocupadoRef = useRef(false)
+  const onlineOcupadoRef = useRef(false)
+  const ultimoOnlineRef = useRef(0)
   const arquivosRef = useRef(new Map<string, { carregado: number; total: number }>())
+  const apikeyRef = useRef(opcoes.apikey)
+  apikeyRef.current = opcoes.apikey
+  const onNovaRef = useRef(opcoes.onNovaMusica)
+  onNovaRef.current = opcoes.onNovaMusica
 
   const enviar = (m: MensagemParaWorker, transferir: Transferable[] = []) =>
     workerRef.current?.postMessage(m, transferir)
@@ -38,6 +53,7 @@ export function useReconhecimento(musicas: Musica[]) {
     micRef.current = null
     ocupadoRef.current = false
     setSilencio(false)
+    setAvisoOnline(null)
     setFase('parado')
   }, [])
 
@@ -51,6 +67,40 @@ export function useReconhecimento(musicas: Musica[]) {
     if (calado) return
     ocupadoRef.current = true
     enviar({ tipo: 'transcrever', audio }, [audio.buffer])
+  }, [])
+
+  const tentarOnline = useCallback(async (texto: string) => {
+    const chave = apikeyRef.current
+    if (!chave || onlineOcupadoRef.current) return
+    if (Date.now() - ultimoOnlineRef.current < COOLDOWN_ONLINE_MS) return
+    if (estadoRef.current.atual) return
+    onlineOcupadoRef.current = true
+    ultimoOnlineRef.current = Date.now()
+    setAvisoOnline('Buscando letra no Vagalume…')
+    try {
+      const achado = await importarPorTrecho(texto, chave)
+      if (!achado || faseRef.current !== 'ouvindo') {
+        setAvisoOnline(null)
+        return
+      }
+      onNovaRef.current?.(achado.musica)
+      const indiceNovo = new IndiceDeLetras([achado.musica, ...musicasRef.current])
+      indiceRef.current = indiceNovo
+      const resultados = indiceNovo.buscar(texto, [achado.musica.id])
+      const { estado: novo, evento } = avancar(estadoRef.current, resultados)
+      estadoRef.current = novo
+      setEstado(novo)
+      setAvisoOnline(
+        novo.atual?.musicaId === achado.musica.id
+          ? `Letra de ${achado.musica.titulo} (Vagalume)`
+          : `Baixei ${achado.musica.titulo} do Vagalume — confirmando…`,
+      )
+      if (evento) navigator.vibrate?.(80)
+    } catch (e) {
+      setAvisoOnline(e instanceof Error ? e.message : 'Falha ao consultar o Vagalume.')
+    } finally {
+      onlineOcupadoRef.current = false
+    }
   }, [])
 
   const aoMensagem = useCallback(
@@ -83,6 +133,12 @@ export function useReconhecimento(musicas: Musica[]) {
           estadoRef.current = novo
           setEstado(novo)
           if (evento) navigator.vibrate?.(80)
+          // Sem música na tela e sem candidato forte: tenta achar a letra na internet.
+          const fraco =
+            !novo.atual &&
+            !novo.candidato &&
+            (resultados[0]?.score ?? 0) < CONFIG_PADRAO.scoreMinimo
+          if (fraco && data.texto.trim()) void tentarOnline(data.texto)
           break
         }
         case 'erro':
@@ -91,11 +147,12 @@ export function useReconhecimento(musicas: Musica[]) {
           break
       }
     },
-    [parar, tick],
+    [parar, tick, tentarOnline],
   )
 
   const iniciar = useCallback(async () => {
     setErro(null)
+    setAvisoOnline(null)
     setTranscricao('')
     estadoRef.current = ESTADO_INICIAL
     setEstado(ESTADO_INICIAL)
@@ -121,5 +178,5 @@ export function useReconhecimento(musicas: Musica[]) {
     workerRef.current?.terminate()
   }, [parar])
 
-  return { fase, progresso, transcricao, estado, silencio, erro, iniciar, parar }
+  return { fase, progresso, transcricao, estado, silencio, erro, avisoOnline, iniciar, parar }
 }

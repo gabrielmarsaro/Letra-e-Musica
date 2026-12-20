@@ -1,19 +1,27 @@
 import { useMemo, useState } from 'react'
-import { criarMusica, exportar, importar } from '../lib/biblioteca'
+import { acrescentar, criarMusica, exportar, importar } from '../lib/biblioteca'
+import { lerChave, salvarChave } from '../lib/chave'
 import { normalizar } from '../lib/normalizar'
 import type { Musica } from '../lib/tipos'
+import { baixarLetra, buscarPorTrecho, type ResultadoVagalume } from '../lib/vagalume'
 
 interface Props {
   musicas: Musica[]
   alterar: (musicas: Musica[]) => void
+  apikey: string
+  onChave: (chave: string) => void
 }
 
 type Edicao = { id: string | null; titulo: string; artista: string; letra: string }
 
-export function Biblioteca({ musicas, alterar }: Props) {
+export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
   const [busca, setBusca] = useState('')
   const [edicao, setEdicao] = useState<Edicao | null>(null)
   const [mensagem, setMensagem] = useState<string | null>(null)
+  const [chaveEdit, setChaveEdit] = useState(apikey)
+  const [online, setOnline] = useState('')
+  const [resultados, setResultados] = useState<ResultadoVagalume[]>([])
+  const [buscando, setBuscando] = useState(false)
 
   const filtradas = useMemo(() => {
     const termo = normalizar(busca)
@@ -66,6 +74,34 @@ export function Biblioteca({ musicas, alterar }: Props) {
     URL.revokeObjectURL(url)
   }
 
+  async function buscarVagalume() {
+    setBuscando(true)
+    setMensagem(null)
+    try {
+      const lista = await buscarPorTrecho(online)
+      setResultados(lista)
+      setMensagem(lista.length ? null : 'Nenhuma música encontrada no Vagalume para esse trecho.')
+    } catch (e) {
+      setResultados([])
+      setMensagem((e as Error).message)
+    } finally {
+      setBuscando(false)
+    }
+  }
+
+  async function baixar(resultado: ResultadoVagalume) {
+    setMensagem(null)
+    try {
+      const musica = await baixarLetra(resultado, apikey)
+      alterar(acrescentar(musicas, musica))
+      setMensagem(`Salvei “${musica.titulo}” no aparelho.`)
+      setResultados([])
+      setOnline('')
+    } catch (e) {
+      setMensagem((e as Error).message)
+    }
+  }
+
   if (edicao) {
     return (
       <section className="biblioteca">
@@ -101,6 +137,72 @@ export function Biblioteca({ musicas, alterar }: Props) {
   return (
     <section className="biblioteca">
       <h1>Minhas letras</h1>
+
+      <details className="vagalume">
+        <summary>Vagalume {apikey ? '(chave salva)' : '(configure a chave)'}</summary>
+        <p className="dica-chave">
+          Crie a chave em{' '}
+          <a href="https://auth.vagalume.com.br/" target="_blank" rel="noreferrer">
+            auth.vagalume.com.br
+          </a>
+          . Ela fica salva só neste aparelho. Letras baixadas do Vagalume têm direitos autorais —
+          use só o que você tiver licença para exibir.
+        </p>
+        <label>
+          Chave da API
+          <input
+            type="password"
+            autoComplete="off"
+            value={chaveEdit}
+            onChange={(e) => setChaveEdit(e.target.value)}
+            placeholder="Cole a chave aqui"
+          />
+        </label>
+        <div className="acoes">
+          <button
+            className="primario"
+            onClick={() => {
+              onChave(chaveEdit)
+              setMensagem(chaveEdit.trim() ? 'Chave salva neste aparelho.' : 'Chave removida.')
+            }}
+          >
+            Salvar chave
+          </button>
+        </div>
+        <label>
+          Buscar no Vagalume por trecho da letra
+          <input
+            value={online}
+            onChange={(e) => setOnline(e.target.value)}
+            placeholder="Ex.: vamos dar a meia volta"
+            onKeyDown={(e) => e.key === 'Enter' && void buscarVagalume()}
+          />
+        </label>
+        <div className="acoes">
+          <button className="primario" disabled={buscando || !online.trim()} onClick={() => void buscarVagalume()}>
+            {buscando ? 'Buscando…' : 'Buscar'}
+          </button>
+        </div>
+        {resultados.length > 0 && (
+          <ul className="lista">
+            {resultados.map((r) => (
+              <li key={r.id}>
+                <button onClick={() => void baixar(r)} disabled={!apikey}>
+                  <strong>{r.titulo}</strong>
+                  <span>
+                    {r.artista}
+                    {r.trecho ? ` — ${r.trecho}` : ''}
+                  </span>
+                </button>
+                <a className="credito" href={r.url} target="_blank" rel="noreferrer">
+                  ver no Vagalume
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
+
       <input
         type="search"
         placeholder="Buscar por título, artista ou trecho"
@@ -117,7 +219,7 @@ export function Biblioteca({ musicas, alterar }: Props) {
         </label>
         <button onClick={aoExportar}>Exportar</button>
       </div>
-      {mensagem && <p className="info">{mensagem}</p>}
+      {mensagem && <p className={mensagem.includes('Salvei') || mensagem.includes('salva') ? 'info' : 'erro'}>{mensagem}</p>}
       <p className="contagem">{filtradas.length} música(s)</p>
       <ul className="lista">
         {filtradas.map((m) => (
@@ -131,4 +233,13 @@ export function Biblioteca({ musicas, alterar }: Props) {
       </ul>
     </section>
   )
+}
+
+/** Estado inicial da chave — usado pelo App para não ler o localStorage a cada render. */
+export function chaveInicial(): string {
+  return lerChave()
+}
+
+export function persistirChave(chave: string): void {
+  salvarChave(chave)
 }

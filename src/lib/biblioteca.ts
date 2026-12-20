@@ -58,3 +58,12 @@ export function exportar(musicas: Musica[]): string {
     2,
   )
 }
+
+/** Acrescenta a música se ainda não existir (mesmo id, ou mesmo título+artista). */
+export function acrescentar(musicas: Musica[], nova: Musica): Musica[] {
+  const chave = `${nova.titulo}\0${nova.artista}`.toLocaleLowerCase('pt-BR')
+  if (musicas.some((m) => m.id === nova.id || `${m.titulo}\0${m.artista}`.toLocaleLowerCase('pt-BR') === chave)) {
+    return musicas
+  }
+  return [...musicas, nova]
+}

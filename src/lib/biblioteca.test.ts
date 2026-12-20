@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carregar, criarMusica, exportar, importar, salvar } from './biblioteca'
+import { acrescentar, carregar, criarMusica, exportar, importar, salvar } from './biblioteca'
 import { CANTIGAS } from './cantigas'
 
 function memoria() {
@@ -36,5 +36,13 @@ describe('biblioteca', () => {
     const json = exportar(CANTIGAS.slice(0, 2))
     const lista = importar(json, 'backup.json')
     expect(lista.map((m) => m.titulo)).toEqual(CANTIGAS.slice(0, 2).map((m) => m.titulo))
+  })
+
+  it('acrescentar não duplica por id nem por título+artista', () => {
+    const base = CANTIGAS.slice(0, 1)
+    const mesma = { ...base[0], letra: 'outra' }
+    const outra = criarMusica({ titulo: 'Nova', artista: 'X', letra: 'lá' }, 'n1')
+    expect(acrescentar(base, mesma)).toHaveLength(1)
+    expect(acrescentar(base, outra)).toHaveLength(2)
   })
 })

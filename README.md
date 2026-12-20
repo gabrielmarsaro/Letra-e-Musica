@@ -34,7 +34,13 @@ O app vem com cantigas populares em domínio público. Na aba **Letras** dá par
 editar, excluir, buscar, importar (`.txt` com `Título - Artista` na primeira linha, ou `.json`
 exportado pelo app) e exportar.
 
-Letras de músicas comerciais têm direitos autorais: não as inclua no app publicado sem licença.
+Também busca no [Vagalume](https://www.vagalume.com.br/) por trecho da letra. Configure a chave
+da API na aba Letras (crie em [auth.vagalume.com.br](https://auth.vagalume.com.br/)). A chave
+fica salva só no aparelho. Quando o app está ouvindo e não encontra a música na lista local,
+ele consulta o Vagalume, baixa a letra e salva no celular para usar offline depois.
+
+Letras de músicas comerciais têm direitos autorais: a API do Vagalume não transfere o direito
+de exibição. Use só o que você tiver licença para mostrar.
 
 ## Desenvolvimento
 

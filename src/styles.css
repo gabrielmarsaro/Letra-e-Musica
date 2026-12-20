@@ -307,3 +307,32 @@ progress {
   color: var(--apagado);
   font-size: 0.9rem;
 }
+
+.lista .credito {
+  display: block;
+  padding: 0 0.9rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--destaque);
+}
+
+.vagalume {
+  border: 1px solid var(--borda);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--superficie);
+}
+
+.vagalume summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.vagalume .dica-chave {
+  margin: 0.6rem 0;
+  font-size: 0.9rem;
+  color: var(--apagado);
+}
+
+.vagalume a {
+  color: var(--destaque);
+}
