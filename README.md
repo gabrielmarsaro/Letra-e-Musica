@@ -1,6 +1,6 @@
 # Letra de Músicas
 
-App de celular que reconhece a música que a pessoa está cantando e mostra a letra na tela,
+App de celular (Android e iOS) que reconhece a música que a pessoa está cantando e mostra a letra na tela,
 acompanhando o verso atual. Se a pessoa muda de música no meio da cantoria, o app percebe e
 troca a letra, mas só quando tem certeza.
 
@@ -55,6 +55,16 @@ npm run android:open   # abre no Android Studio
 ```
 
 A permissão de microfone (`RECORD_AUDIO`) é pedida na primeira vez que o usuário toca no microfone.
+
+## iOS
+
+Requer um Mac com Xcode. O Whisper no navegador precisa de WebAssembly SIMD, disponível a partir do iOS 16.4.
+
+```bash
+npm run ios:open       # sincroniza e abre no Xcode; rode no aparelho ou no simulador por lá
+```
+
+O texto do pedido de microfone está em `NSMicrophoneUsageDescription`, no `ios/App/App/Info.plist`.
 
 ## Próximos passos
 
