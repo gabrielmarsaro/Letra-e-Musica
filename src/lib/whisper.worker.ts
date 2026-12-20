@@ -1,8 +1,10 @@
 import { pipeline, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers'
 import { transcrever } from './whisper'
 
-// Multilíngue e quantizado: ~77 MB baixados uma vez e guardados no cache do aparelho.
-const MODELO = 'onnx-community/whisper-base'
+// Multilíngue e quantizado: ~250 MB baixados uma vez e guardados no cache do aparelho.
+// Escolhido em vez do whisper-base por reconhecer melhor o canto com conversa e festa por cima
+// (medido em avaliacao/: 35 vs 29 identificações, e mais trocas, sem falsos positivos).
+const MODELO = 'onnx-community/whisper-small'
 
 export type MensagemParaWorker = { tipo: 'carregar' } | { tipo: 'transcrever'; audio: Float32Array }
 

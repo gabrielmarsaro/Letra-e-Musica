@@ -5,12 +5,14 @@ acompanhando o verso atual. Se a pessoa muda de música no meio da cantoria, o a
 troca a letra, mas só quando tem certeza.
 
 Tudo roda no aparelho: a IA de reconhecimento de voz (Whisper) e as letras ficam no celular.
-A internet só é usada uma vez, para baixar o modelo (~77 MB) na primeira vez que o microfone é ligado.
+A internet só é usada uma vez, para baixar o modelo (~250 MB, `whisper-small`) na primeira vez
+que o microfone é ligado. O modelo menor (`whisper-base`) é mais leve, mas acerta bem menos
+quando tem gente falando ou festa por cima do canto — a comparação está em `avaliacao/`.
 
 ## Como funciona
 
 1. **Microfone** (`src/lib/microfone.ts`): guarda sempre os últimos 7 s de áudio, em 16 kHz.
-2. **Whisper** (`src/lib/whisper.worker.ts`): o modelo `onnx-community/whisper-base`, quantizado,
+2. **Whisper** (`src/lib/whisper.worker.ts`): o modelo `onnx-community/whisper-small`, quantizado,
    roda num Web Worker via [Transformers.js](https://huggingface.co/docs/transformers.js) e
    transforma o canto em texto. Trechos em silêncio não são enviados.
 3. **Busca aproximada** (`src/lib/matcher.ts`): compara o texto com todas as letras usando
@@ -82,5 +84,5 @@ separação de voz do resto do áudio são os próximos caminhos técnicos.
 
 - Buscar letras na internet (banco local + API) quando houver conexão.
 - Usar o andamento (BPM) da música para ajudar a desempatar a busca.
-- Avaliar `whisper-small` (mais pesado, melhor no barulho) e acelerar a IA no celular com
-  `whisper.cpp` nativo.
+- Acelerar a IA no celular com `whisper.cpp` nativo (o `whisper-small` no WebView ainda é lento).
+- Separar a voz do restante do áudio antes do Whisper, para festa muito barulhenta.

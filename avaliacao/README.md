@@ -22,18 +22,20 @@ npx tsx avaliacao/avaliar.ts base
 
 `avaliacao/saida/` fica no `.gitignore` (são ~150 MB de áudio).
 
-## Resultado com whisper-base (referência)
+## Resultado (65 casos)
 
-| Cenário | Achou A | Trocou p/ B | Janelas erradas |
-|---|---|---|---|
-| limpo / banda | 5/5 | 4–5/5 | 0 |
-| gritos / coro | 3–4/5 | 3–4/5 | 0 |
-| conversa | 2–3/5 | 1–3/5 | 0 |
-| festa | 0–2/5 | 0–1/5 | 0 |
-| sem canto | 0/5 | — | 0 |
+| Cenário | whisper-base | whisper-small (atual) |
+|---|---|---|
+| limpo / banda | 5/5 id., 4–5/5 troca | 5/5 id., 4–5/5 troca |
+| gritos / coro | 3–4/5 | 5/5 id., 3–4/5 troca |
+| conversa | 2–3/5 | 1–4/5 (melhor na troca) |
+| festa | 0–2/5 | 0–4/5 (bem melhor com SNR +5 dB) |
+| sem canto | 0 falsos positivos | 0 falsos positivos |
 
-Conclusão: o rastreador **não inventa música** no meio do barulho (zero falsos
-positivos nos casos sem canto). O gargalo é o Whisper: quando a conversa ou a
-festa abafa o canto, a transcrição vira fala comum e a busca na letra não acha
-nada. Melhorias reais passam por um modelo maior (`whisper-small`), microfone
-mais perto de quem canta, ou separar a voz do restante do áudio.
+Total: base 29/65 id. e 26/65 troca; small 35/65 id. e 32/65 troca; ambos com
+0 janelas erradas e 0 falsos positivos sem canto.
+
+Conclusão: o rastreador **não inventa música** no meio do barulho. O gargalo é o
+Whisper ouvir a conversa em vez do canto. O app usa `whisper-small` por isso.
+Microfone perto de quem canta e, no futuro, separar a voz do restante do áudio
+continuam sendo os caminhos para festa muito barulhenta.
