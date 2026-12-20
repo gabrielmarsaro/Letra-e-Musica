@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { estimarBpm } from './bpm'
 import { IndiceDeLetras } from './matcher'
 import { Microfone, TAXA, volume } from './microfone'
 import { JANELA_S, LIMIAR_SILENCIO, MINIMO_S, PASSO_MS } from './parametros'
@@ -23,6 +24,7 @@ export function useReconhecimento(
   const [silencio, setSilencio] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [avisoOnline, setAvisoOnline] = useState<string | null>(null)
+  const [bpm, setBpm] = useState<number | null>(null)
 
   const indiceRef = useRef(indice)
   indiceRef.current = indice
@@ -37,6 +39,7 @@ export function useReconhecimento(
   const ocupadoRef = useRef(false)
   const onlineOcupadoRef = useRef(false)
   const ultimoOnlineRef = useRef(0)
+  const bpmRef = useRef<number | null>(null)
   const arquivosRef = useRef(new Map<string, { carregado: number; total: number }>())
   const apikeyRef = useRef(opcoes.apikey)
   apikeyRef.current = opcoes.apikey
@@ -65,6 +68,11 @@ export function useReconhecimento(
     const calado = volume(audio.subarray(audio.length - TAXA * MINIMO_S)) < LIMIAR_SILENCIO
     setSilencio(calado)
     if (calado) return
+    const medido = estimarBpm(audio)
+    if (medido) {
+      bpmRef.current = medido
+      setBpm(medido)
+    }
     ocupadoRef.current = true
     enviar({ tipo: 'transcrever', audio }, [audio.buffer])
   }, [])
@@ -86,7 +94,7 @@ export function useReconhecimento(
       onNovaRef.current?.(achado.musica)
       const indiceNovo = new IndiceDeLetras([achado.musica, ...musicasRef.current])
       indiceRef.current = indiceNovo
-      const resultados = indiceNovo.buscar(texto, [achado.musica.id])
+      const resultados = indiceNovo.buscar(texto, [achado.musica.id], bpmRef.current)
       const { estado: novo, evento } = avancar(estadoRef.current, resultados)
       estadoRef.current = novo
       setEstado(novo)
@@ -128,7 +136,7 @@ export function useReconhecimento(
           if (faseRef.current !== 'ouvindo') return
           setTranscricao(data.texto)
           const atual = estadoRef.current.atual
-          const resultados = indiceRef.current.buscar(data.texto, atual ? [atual.musicaId] : [])
+          const resultados = indiceRef.current.buscar(data.texto, atual ? [atual.musicaId] : [], bpmRef.current)
           const { estado: novo, evento } = avancar(estadoRef.current, resultados)
           estadoRef.current = novo
           setEstado(novo)
@@ -154,6 +162,8 @@ export function useReconhecimento(
     setErro(null)
     setAvisoOnline(null)
     setTranscricao('')
+    bpmRef.current = null
+    setBpm(null)
     estadoRef.current = ESTADO_INICIAL
     setEstado(ESTADO_INICIAL)
     const mic = new Microfone(JANELA_S)
@@ -178,5 +188,5 @@ export function useReconhecimento(
     workerRef.current?.terminate()
   }, [parar])
 
-  return { fase, progresso, transcricao, estado, silencio, erro, avisoOnline, iniciar, parar }
+  return { fase, progresso, transcricao, estado, silencio, erro, avisoOnline, bpm, iniciar, parar }
 }

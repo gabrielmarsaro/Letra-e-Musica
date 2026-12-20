@@ -12,7 +12,7 @@ interface Props {
   onChave: (chave: string) => void
 }
 
-type Edicao = { id: string | null; titulo: string; artista: string; letra: string }
+type Edicao = { id: string | null; titulo: string; artista: string; letra: string; bpm: string }
 
 export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
   const [busca, setBusca] = useState('')
@@ -33,7 +33,10 @@ export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
   function salvarEdicao() {
     if (!edicao) return
     try {
-      const musica = criarMusica(edicao, edicao.id ?? undefined)
+      const musica = criarMusica(
+        { ...edicao, bpm: edicao.bpm ? Number(edicao.bpm) : undefined },
+        edicao.id ?? undefined,
+      )
       alterar(edicao.id ? musicas.map((m) => (m.id === edicao.id ? musica : m)) : [...musicas, musica])
       setEdicao(null)
       setMensagem(null)
@@ -113,6 +116,15 @@ export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
         <label>
           Artista
           <input value={edicao.artista} onChange={(e) => setEdicao({ ...edicao, artista: e.target.value })} />
+        </label>
+        <label>
+          BPM (opcional)
+          <input
+            inputMode="numeric"
+            value={edicao.bpm}
+            onChange={(e) => setEdicao({ ...edicao, bpm: e.target.value })}
+            placeholder="Ex.: 120"
+          />
         </label>
         <label>
           Letra (um verso por linha)
@@ -210,7 +222,10 @@ export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
         onChange={(e) => setBusca(e.target.value)}
       />
       <div className="acoes">
-        <button className="primario" onClick={() => setEdicao({ id: null, titulo: '', artista: '', letra: '' })}>
+        <button
+          className="primario"
+          onClick={() => setEdicao({ id: null, titulo: '', artista: '', letra: '', bpm: '' })}
+        >
           + Nova
         </button>
         <label className="botao">
@@ -224,9 +239,21 @@ export function Biblioteca({ musicas, alterar, apikey, onChave }: Props) {
       <ul className="lista">
         {filtradas.map((m) => (
           <li key={m.id}>
-            <button onClick={() => setEdicao({ ...m })}>
+            <button
+              onClick={() =>
+                setEdicao({
+                  id: m.id,
+                  titulo: m.titulo,
+                  artista: m.artista,
+                  letra: m.letra,
+                  bpm: m.bpm ? String(m.bpm) : '',
+                })
+              }
+            >
               <strong>{m.titulo}</strong>
-              {m.artista && <span>{m.artista}</span>}
+              {(m.artista || m.bpm) && (
+                <span>{[m.artista, m.bpm ? `${m.bpm} BPM` : ''].filter(Boolean).join(' · ')}</span>
+              )}
             </button>
           </li>
         ))}

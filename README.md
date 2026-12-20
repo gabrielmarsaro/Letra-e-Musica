@@ -17,8 +17,9 @@ quando tem gente falando ou festa por cima do canto — a comparação está em 
    transforma o canto em texto. Trechos em silêncio não são enviados.
 3. **Busca aproximada** (`src/lib/matcher.ts`): compara o texto com todas as letras usando
    alinhamento local entre palavras (Smith-Waterman) com tolerância a erros de grafia, palavras
-   faltando ou sobrando. Palavras curtas ("o", "de", "que") pesam menos. Devolve a música, um
-   score de 0 a 1 e o verso onde o trecho termina.
+   faltando ou sobrando. Palavras curtas ("o", "de", "que") pesam menos. Se a música tiver BPM
+   cadastrado e o microfone medir um andamento parecido, ela ganha um empurrãozinho no desempate.
+   Devolve a música, um score de 0 a 1 e o verso onde o trecho termina.
 4. **Rastreador** (`src/lib/rastreador.ts`): decide quando identificar e quando trocar de música.
    - Identifica com 2 janelas seguidas a favor da mesma música, ou com 1 janela muito clara.
    - Troca só com 3 janelas a favor da nova música, ou 2 se a vantagem somada delas for grande.
@@ -88,7 +89,5 @@ separação de voz do resto do áudio são os próximos caminhos técnicos.
 
 ## Próximos passos
 
-- Buscar letras na internet (banco local + API) quando houver conexão.
-- Usar o andamento (BPM) da música para ajudar a desempatar a busca.
 - Acelerar a IA no celular com `whisper.cpp` nativo (o `whisper-small` no WebView ainda é lento).
-- Separar a voz do restante do áudio antes do Whisper, para festa muito barulhenta.
+- Separar canto de conversa/banda com um modelo feito para música (denoisers de fala como GTCRN pioram o canto).

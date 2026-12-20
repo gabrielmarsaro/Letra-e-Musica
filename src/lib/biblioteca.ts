@@ -33,7 +33,14 @@ export function criarMusica(dados: Omit<Musica, 'id'>, id: string = crypto.rando
   const letra = dados.letra.trim()
   if (!titulo) throw new Error('Informe o título da música.')
   if (!letra) throw new Error('Informe a letra da música.')
-  return { id, titulo, artista: dados.artista.trim(), letra }
+  const bpm = normalizarBpm(dados.bpm)
+  return { id, titulo, artista: dados.artista.trim(), letra, ...(bpm ? { bpm } : {}) }
+}
+
+function normalizarBpm(bpm: unknown): number | undefined {
+  const n = typeof bpm === 'number' ? bpm : Number(bpm)
+  if (!Number.isFinite(n) || n < 40 || n > 240) return undefined
+  return Math.round(n)
 }
 
 /**

@@ -54,4 +54,16 @@ describe('IndiceDeLetras.buscar', () => {
     const resultados = indice.buscar('o anel que tu me deste era vidro', ['marcha-soldado'])
     expect(resultados.some((r) => r.musica.id === 'marcha-soldado')).toBe(true)
   })
+
+  it('usa o BPM só para desempatar músicas com letra parecida', () => {
+    const musicas = [
+      { id: 'lenta', titulo: 'Lenta', artista: '', letra: 'Lá no alto da montanha mora a rosa', bpm: 80 },
+      { id: 'rapida', titulo: 'Rápida', artista: '', letra: 'Lá no alto da montanha mora a rosa', bpm: 140 },
+    ]
+    const i = new IndiceDeLetras(musicas)
+    const trecho = 'lá no alto da montanha mora a rosa'
+    expect(i.buscar(trecho)[0].musica.id).toBe('lenta') // empate estável sem BPM
+    expect(i.buscar(trecho, [], 140)[0].musica.id).toBe('rapida')
+    expect(i.buscar(trecho, [], 80)[0].musica.id).toBe('lenta')
+  })
 })

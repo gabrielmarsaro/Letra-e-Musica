@@ -1,5 +1,9 @@
+import { afinidadeBpm } from './bpm'
 import { palavras, similaridade } from './normalizar'
 import type { Musica } from './tipos'
+
+/** Quanto o BPM medido pode empurrar o score (só desempatar; a letra continua mandando). */
+const BONUS_BPM = 0.08
 
 export interface Resultado {
   musica: Musica
@@ -59,8 +63,9 @@ export class IndiceDeLetras {
   /**
    * Procura o trecho transcrito nas letras, tolerando palavras erradas, faltando ou sobrando.
    * As músicas em `incluir` sempre recebem score, mesmo fora dos melhores candidatos.
+   * Se `bpm` vier do microfone, músicas com andamento parecido ganham um empurrãozinho.
    */
-  buscar(texto: string, incluir: string[] = []): Resultado[] {
+  buscar(texto: string, incluir: string[] = [], bpm: number | null = null): Resultado[] {
     const consulta = palavras(texto)
     if (consulta.length < MIN_PALAVRAS) return []
 
@@ -90,13 +95,18 @@ export class IndiceDeLetras {
     return [...escolhidos]
       .map((m) => {
         const { melhor, fim } = alinhar(consulta, m.palavras, sim)
+        const letra = Math.min(1, melhor / maximo)
+        const ritmo = BONUS_BPM * afinidadeBpm(bpm, m.musica.bpm)
         return {
           musica: m.musica,
-          score: Math.min(1, melhor / maximo),
+          // O BPM entra no ranking (desempate), sem estourar o teto do score da letra.
+          score: Math.min(1, letra + ritmo),
+          ritmo,
           linha: fim >= 0 ? m.linhaDaPalavra[fim] : 0,
         }
       })
-      .sort((a, b) => b.score - a.score)
+      .sort((a, b) => b.score - a.score || b.ritmo - a.ritmo)
+      .map(({ ritmo: _ritmo, ...r }) => r)
   }
 }
 

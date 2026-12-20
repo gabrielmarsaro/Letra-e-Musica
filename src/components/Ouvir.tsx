@@ -12,7 +12,7 @@ export function Ouvir({
   apikey: string
   onNovaMusica: (musica: Musica) => void
 }) {
-  const { fase, progresso, transcricao, estado, silencio, erro, avisoOnline, iniciar, parar } =
+  const { fase, progresso, transcricao, estado, silencio, erro, avisoOnline, bpm, iniciar, parar } =
     useReconhecimento(musicas, { apikey, onNovaMusica })
   const atual = musicas.find((m) => m.id === estado.atual?.musicaId)
   const candidata = musicas.find((m) => m.id === estado.candidato?.musicaId)
@@ -38,7 +38,12 @@ export function Ouvir({
         {atual ? (
           <>
             <h1>{atual.titulo}</h1>
-            {atual.artista && <p>{atual.artista}</p>}
+            {(() => {
+              const detalhe = [atual.artista, atual.bpm ? `${atual.bpm} BPM` : '', bpm ? `ouço ~${bpm} BPM` : '']
+                .filter(Boolean)
+                .join(' · ')
+              return detalhe ? <p>{detalhe}</p> : null
+            })()}
           </>
         ) : (
           <h1 className="vazio">{fase === 'ouvindo' ? 'Cante um trecho…' : 'Letra de Músicas'}</h1>
