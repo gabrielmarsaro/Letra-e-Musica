@@ -1,0 +1,64 @@
+# Letra de Músicas
+
+App de celular que reconhece a música que a pessoa está cantando e mostra a letra na tela,
+acompanhando o verso atual. Se a pessoa muda de música no meio da cantoria, o app percebe e
+troca a letra, mas só quando tem certeza.
+
+Tudo roda no aparelho: a IA de reconhecimento de voz (Whisper) e as letras ficam no celular.
+A internet só é usada uma vez, para baixar o modelo (~77 MB) na primeira vez que o microfone é ligado.
+
+## Como funciona
+
+1. **Microfone** (`src/lib/microfone.ts`): guarda sempre os últimos 7 s de áudio, em 16 kHz.
+2. **Whisper** (`src/lib/whisper.worker.ts`): o modelo `onnx-community/whisper-base`, quantizado,
+   roda num Web Worker via [Transformers.js](https://huggingface.co/docs/transformers.js) e
+   transforma o canto em texto. Trechos em silêncio não são enviados.
+3. **Busca aproximada** (`src/lib/matcher.ts`): compara o texto com todas as letras usando
+   alinhamento local entre palavras (Smith-Waterman) com tolerância a erros de grafia, palavras
+   faltando ou sobrando. Palavras curtas ("o", "de", "que") pesam menos. Devolve a música, um
+   score de 0 a 1 e o verso onde o trecho termina.
+4. **Rastreador** (`src/lib/rastreador.ts`): decide quando identificar e quando trocar de música.
+   - Identifica com 2 janelas seguidas a favor da mesma música, ou com 1 janela muito clara.
+   - Troca só com 3 janelas a favor da nova música, ou 2 se a vantagem somada delas for grande.
+     Uma janela isolada nunca troca a letra.
+   - Janelas inconclusivas não zeram a contagem, mas o candidato é esquecido se não for reforçado.
+   - Enquanto confirma, mostra o aviso "Parece que mudou para …".
+
+Os limites foram calibrados com transcrições reais do Whisper e estão cobertos pelos testes.
+
+## Letras
+
+O app vem com cantigas populares em domínio público. Na aba **Letras** dá para cadastrar,
+editar, excluir, buscar, importar (`.txt` com `Título - Artista` na primeira linha, ou `.json`
+exportado pelo app) e exportar.
+
+Letras de músicas comerciais têm direitos autorais: não as inclua no app publicado sem licença.
+
+## Desenvolvimento
+
+Requer Node 24+ (exigido pelo Capacitor 9).
+
+```bash
+npm install
+npm run dev        # abre no navegador; o microfone do computador funciona
+npm test           # testes do núcleo (busca, rastreador, biblioteca)
+npm run build
+```
+
+## Android
+
+Requer Android SDK (Android Studio) e JDK 21.
+
+```bash
+npm run android:apk    # gera android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:open   # abre no Android Studio
+```
+
+A permissão de microfone (`RECORD_AUDIO`) é pedida na primeira vez que o usuário toca no microfone.
+
+## Próximos passos
+
+- Usar o andamento (BPM) da música para ajudar a desempatar a busca.
+- Acelerar a IA no celular: hoje cada trecho leva alguns segundos para ser transcrito no WebView.
+  Um plugin nativo com `whisper.cpp` deve reduzir bastante esse tempo e, com ele, o tempo para
+  identificar e trocar de música.
