@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Letra de Músicas</string>
+    <string name="title_activity_main">Letra de Músicas</string>
+    <string name="package_name">com.gabrielmarsaro.letrademusicas</string>
+    <string name="custom_url_scheme">com.gabrielmarsaro.letrademusicas</string>
+</resources>

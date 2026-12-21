@@ -1,0 +1,338 @@
+:root {
+  --fundo: #12101c;
+  --superficie: #1e1a2e;
+  --borda: #2f2a45;
+  --texto: #f3f0ff;
+  --apagado: #9a94b8;
+  --destaque: #b388ff;
+  --destaque-forte: #7c4dff;
+  --perigo: #ff5c7a;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top);
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.abas {
+  display: flex;
+  border-top: 1px solid var(--borda);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.abas button {
+  flex: 1;
+  padding: 0.9rem;
+  background: none;
+  border: none;
+  color: var(--apagado);
+  font-size: 1rem;
+}
+
+.abas button.ativa {
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+/* Ouvir */
+.ouvir {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecalho-musica {
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.cabecalho-musica h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.cabecalho-musica h1.vazio {
+  color: var(--apagado);
+}
+
+.cabecalho-musica p {
+  margin: 0.2rem 0 0;
+  color: var(--apagado);
+}
+
+.area-letra {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flutua sobre a letra para não empurrar os versos quando aparece. */
+.aviso {
+  position: absolute;
+  top: 0.25rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  z-index: 1;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #3a2d10;
+  color: #ffd27a;
+  font-size: 0.95rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+  animation: surgir 0.25s ease-out;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.letra {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem 40vh;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem, #000 calc(100% - 3rem), transparent 100%);
+}
+
+.letra p {
+  margin: 0.15rem 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  color: var(--apagado);
+  transition: color 0.3s, background 0.3s, transform 0.3s;
+}
+
+.letra p.ativa {
+  color: var(--texto);
+  background: var(--superficie);
+  font-weight: 600;
+  transform: scale(1.03);
+  transform-origin: left center;
+}
+
+.letra p.dica {
+  font-size: 1.05rem;
+}
+
+.controles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid var(--borda);
+  text-align: center;
+}
+
+.controles p {
+  margin: 0;
+}
+
+.status {
+  color: var(--apagado);
+}
+
+.ouvi {
+  font-size: 0.85rem;
+  color: var(--apagado);
+  font-style: italic;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--destaque-forte);
+}
+
+.microfone {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  border: none;
+  background: var(--destaque-forte);
+  font-size: 1.8rem;
+  margin-top: 0.3rem;
+  box-shadow: 0 0 0 0 rgba(124, 77, 255, 0.6);
+}
+
+.microfone.ligado {
+  background: var(--perigo);
+  animation: pulso 1.6s infinite;
+}
+
+@keyframes pulso {
+  70% {
+    box-shadow: 0 0 0 1rem rgba(255, 92, 122, 0);
+  }
+}
+
+.erro {
+  color: var(--perigo);
+}
+
+.info {
+  color: var(--destaque);
+}
+
+/* Biblioteca */
+.biblioteca {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.biblioteca h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.biblioteca label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--apagado);
+}
+
+.biblioteca input,
+.biblioteca textarea {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.8rem;
+}
+
+.biblioteca textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.acoes {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.acoes button,
+.acoes .botao {
+  flex: 1;
+  display: block;
+  text-align: center;
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.acoes .primario {
+  background: var(--destaque-forte);
+  border-color: var(--destaque-forte);
+}
+
+.acoes .perigo {
+  color: var(--perigo);
+}
+
+.contagem {
+  margin: 0;
+  color: var(--apagado);
+  font-size: 0.9rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lista button {
+  width: 100%;
+  text-align: left;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lista span {
+  color: var(--apagado);
+  font-size: 0.9rem;
+}
+
+.lista .credito {
+  display: block;
+  padding: 0 0.9rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--destaque);
+}
+
+.vagalume {
+  border: 1px solid var(--borda);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--superficie);
+}
+
+.vagalume summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.vagalume .dica-chave {
+  margin: 0.6rem 0;
+  font-size: 0.9rem;
+  color: var(--apagado);
+}
+
+.vagalume a {
+  color: var(--destaque);
+}
