@@ -93,3 +93,4 @@ separação de voz do resto do áudio são os próximos caminhos técnicos.
 
 - Acelerar a IA no celular com `whisper.cpp` nativo (o `whisper-small` no WebView ainda é lento).
 - Separar canto de conversa/banda com um modelo feito para música (denoisers de fala como GTCRN pioram o canto).
+
