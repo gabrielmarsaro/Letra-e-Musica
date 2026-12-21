@@ -56,9 +56,12 @@ npm test           # testes do núcleo (busca, rastreador, biblioteca)
 npm run build
 ```
 
-**GitHub Pages:** o workflow `.github/workflows/pages.yml` publica o build na web após merge na
-`main`. No repositório, em **Settings → Pages**, defina **Source** como **GitHub Actions**.
-O app ficará em https://gabrielmarsaro.github.io/Letra-e-Musica/
+**GitHub Pages:** o workflow `.github/workflows/pages.yml` gera o build e publica na branch
+`gh-pages`. No repositório, em **Settings → Pages**:
+1. **Source** = **Deploy from a branch**
+2. **Branch** = `gh-pages` / `/ (root)` → Save
+
+O app fica em https://gabrielmarsaro.github.io/Letra-e-Musica/
 
 ## Android
 
