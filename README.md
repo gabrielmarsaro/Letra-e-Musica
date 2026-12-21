@@ -56,6 +56,10 @@ npm test           # testes do núcleo (busca, rastreador, biblioteca)
 npm run build
 ```
 
+**GitHub Pages:** o workflow `.github/workflows/pages.yml` publica o build na web após merge na
+`main`. No repositório, em **Settings → Pages**, defina **Source** como **GitHub Actions**.
+O app ficará em https://gabrielmarsaro.github.io/Letra-e-Musica/
+
 ## Android
 
 Requer Android SDK (Android Studio) e JDK 21.
